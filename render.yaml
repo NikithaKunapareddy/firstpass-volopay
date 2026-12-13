@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: firstpass-backend
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    healthCheckPath: /healthz
+    numInstances: 1
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: LOCAL_DEV_MODE
+        value: "false"
+      - key: STORAGE_BUCKET
+        value: firstpass-documents
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_JWT_SECRET
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: BACKEND_URL
+        sync: false
+      - key: MCP_ALLOWED_HOSTS
+        sync: false
+      - key: MCP_API_KEY_PEPPER
+        generateValue: true
+      - key: DEMO_USER_EMAIL
+        value: demo@northstarcomponents.in
+      - key: DEMO_USER_PASSWORD
+        sync: false
