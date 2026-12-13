@@ -1,0 +1,21 @@
+.validation-flow { display: grid; grid-template-columns: minmax(0,2fr) minmax(180px,1fr); border: 1px solid var(--fp-line); border-radius: 8px; overflow: hidden; }
+.flow-canvas { height: 470px; background: var(--fp-bg); }
+.flow-step { display: flex; align-items: center; gap: 8px; min-width: 195px; max-width: 100%; padding: 8px; border: 1px solid var(--fp-line); border-radius: 8px; color: var(--fp-text); background: var(--fp-surface); }
+.flow-step[data-selected="true"],.flow-step:hover { border-color: var(--fp-blue); }
+.flow-node-icon { display: grid; place-items: center; flex: none; width: 31px; height: 31px; border-radius: 6px; background: var(--fp-raised); color: var(--fp-blue); }
+.flow-step > span:last-child { min-width: 0; }
+.flow-step strong,.flow-step small { display: block; overflow-wrap: anywhere; }
+.flow-step strong { font-size: 12px; }
+.flow-step small { color: var(--fp-faint); font-size: 9px; }
+.flow-step[data-status="PASSED"] small,.flow-step[data-status="READY_FOR_SUBMISSION"] small { color: var(--fp-green); }
+.flow-step[data-status="FAILED"] small,.flow-step[data-status="BLOCKED"] small { color: var(--fp-red); }
+.flow-step[data-status="WARNING"] small,.flow-step[data-status="NEEDS_REVIEW"] small { color: var(--fp-amber); }
+.flow-detail { min-width: 0; padding: 11px; background: var(--fp-raised); color: var(--fp-muted); font-size: 11px; }
+.flow-detail h3 { display: grid; gap: 3px; color: var(--fp-text); font-size: 14px; font-weight: 650; margin-bottom: 8px; }
+.flow-detail h3 span { color: var(--fp-blue); font-size: 10px; }
+.flow-detail li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; padding: 6px 0; border-top: 1px solid var(--fp-line); }
+.flow-detail li > * { min-width: 0; overflow-wrap: anywhere; }
+.flow-finding { border-left: 2px solid var(--fp-amber); padding: 4px 6px; }
+.flow-canvas .react-flow__edge.animated path { animation-iteration-count: 5; }
+@media(max-width:650px) { .validation-flow { grid-template-columns: minmax(0,1fr); } .flow-canvas { height: 365px; } }
+.flow-canvas .react-flow { --xy-background-color-default: var(--fp-bg); --xy-controls-button-background-color-default: var(--fp-raised); --xy-controls-button-color-default: var(--fp-text); }
