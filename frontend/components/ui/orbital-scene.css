@@ -1,0 +1,24 @@
+.login-network { position: absolute; inset: 0; }
+.login-sculpture-fallback {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(44%, 280px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--stage-outline);
+  border-radius: 50%;
+  box-shadow: 0 20px 70px var(--stage-halo);
+  background: radial-gradient(circle at 28% 23%, #a1ceff, #397bd3 34%, #153a80 65%, #132647);
+}
+.login-sculpture-fallback::before,
+.login-sculpture-fallback::after {
+  position: absolute;
+  inset: -32%;
+  content: "";
+  border: 1px solid var(--fp-blue);
+  border-radius: 50%;
+  opacity: .7;
+  transform: rotate(-29deg) scaleY(.44);
+}
+.login-sculpture-fallback::after { transform: rotate(42deg) scaleY(.65); opacity: .45; }
