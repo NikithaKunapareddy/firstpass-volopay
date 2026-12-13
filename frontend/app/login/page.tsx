@@ -19,9 +19,9 @@ import { ThemeToggle } from "@/lib/theme";
 import "./login.css";
 import { Button, Input, Modal } from "@/components/ui/primitives";
 
-const ThreeNetworkBg = dynamic(
-  () => import("@/components/ui/ThreeNetworkBg").then((module) => module.ThreeNetworkBg),
-  { ssr: false, loading: () => <div className="login-sculpture-fallback" aria-hidden="true" /> },
+const InvoicePipelineHero = dynamic(
+  () => import("@/components/ui/InvoicePipelineHero").then((module) => module.InvoicePipelineHero),
+  { ssr: false, loading: () => <div className="login-pipeline-fallback" aria-hidden="true" /> },
 );
 
 const loginSchema = z.object({
@@ -94,7 +94,7 @@ export default function LoginPage() {
         <Link href="/" className="fp-brand" aria-label="FirstPass home">
           <span className="fp-brand-mark"><span /><span /><span /></span><strong>first<span>pass</span><i>.</i></strong>
         </Link>
-        <div className="login-stage-image"><ThreeNetworkBg /></div>
+        <div className="login-stage-image"><InvoicePipelineHero /></div>
         <div className="login-stage-copy">
           <h1>Get invoices ready for submission.</h1>
           <p>Match purchase orders, trace invoice fields to their source, and resolve buyer exceptions in one workspace.</p>

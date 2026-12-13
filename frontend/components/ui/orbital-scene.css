@@ -1,24 +1,45 @@
 .login-network { position: absolute; inset: 0; }
-.login-sculpture-fallback {
+
+.login-pipeline-fallback {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: min(44%, 280px);
-  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
   transform: translate(-50%, -50%);
+}
+
+.login-pipeline-fallback .fallback-doc,
+.login-pipeline-fallback .fallback-scanner {
+  display: grid;
+  place-items: center;
+  width: 78px;
+  height: 98px;
+  border-radius: 10px;
   border: 1px solid var(--stage-outline);
-  border-radius: 50%;
-  box-shadow: 0 20px 70px var(--stage-halo);
-  background: radial-gradient(circle at 28% 23%, #a1ceff, #397bd3 34%, #153a80 65%, #132647);
+  background: #ffffff;
+  color: #0f2544;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  box-shadow: 0 12px 28px var(--stage-halo);
 }
-.login-sculpture-fallback::before,
-.login-sculpture-fallback::after {
-  position: absolute;
-  inset: -32%;
-  content: "";
-  border: 1px solid var(--fp-blue);
-  border-radius: 50%;
-  opacity: .7;
-  transform: rotate(-29deg) scaleY(.44);
+
+.login-pipeline-fallback .fallback-po {
+  transform: translate(-8px, -12px) rotate(-4deg);
+  opacity: 0.85;
 }
-.login-sculpture-fallback::after { transform: rotate(42deg) scaleY(.65); opacity: .45; }
+
+.login-pipeline-fallback .fallback-scanner {
+  width: 86px;
+  height: 86px;
+  border-color: var(--fp-blue);
+  background: var(--stage-light);
+  color: var(--fp-blue);
+}
+
+.login-pipeline-fallback .fallback-verified {
+  border-color: #10b981;
+  box-shadow: 0 12px 30px rgba(16, 185, 129, 0.22);
+}

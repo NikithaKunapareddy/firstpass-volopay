@@ -44,18 +44,9 @@
 .login-stage-image::before {
   position: absolute;
   z-index: -1;
-  inset: 12% 8%;
+  inset: 10% 6%;
   content: "";
-  background: radial-gradient(ellipse, var(--stage-halo), transparent 69%);
-}
-.login-stage-image::after {
-  position: absolute;
-  z-index: -1;
-  inset: 12% 18%;
-  content: "";
-  border: 1px solid var(--stage-grid);
-  border-radius: 50%;
-  transform: rotate(-17deg);
+  background: radial-gradient(ellipse, var(--stage-halo), transparent 70%);
 }
 .login-stage-copy { position: relative; z-index: 1; max-width: 540px; }
 .login-stage h1 { font-size: clamp(36px, 4.2vw, 68px); line-height: 1.01; font-weight: 620; letter-spacing: -.062em; text-wrap: balance; }
@@ -88,9 +79,8 @@
   .login-theme button { min-height: 39px; }
   .login-stage { grid-template-rows: auto clamp(132px, 31vw, 225px); min-height: 0; padding: 16px 18px 0; border-right: 0; border-bottom: 1px solid var(--stage-outline); }
   .login-stage-image { margin: -1px -12px 0; }
-  .login-stage-image::after { inset: 10% 25%; }
   .login-stage-copy { display: none; }
-  .login-sculpture-fallback { width: min(26%, 120px); }
+  .login-pipeline-fallback { transform: translate(-50%, -50%) scale(0.65); }
   .login-auth { place-items: start center; padding: 24px max(14px, env(safe-area-inset-right)) 32px; }
   .login-auth-content > div:first-child { margin-bottom: 16px; }
   .login-fields input { font-size: 16px; }
