@@ -1,0 +1,51 @@
+.library-upload { scroll-margin-top: 66px; display: grid; grid-template-columns: minmax(160px,1.4fr) minmax(110px,1fr) minmax(100px,.8fr) auto; align-items: center; gap: 8px; padding: 10px; border: 1px solid var(--fp-line); border-radius: 10px; background: var(--fp-surface); }
+.library-upload > * { min-width: 0; }
+.library-drop { display: flex; min-width: 0; align-items: center; gap: 8px; position: relative; border: 1px dashed var(--fp-blue); border-radius: 7px; padding: 9px; color: var(--fp-blue); }
+.library-drop[data-drag="true"],.library-drop:hover { background: var(--fp-raised); }
+.library-drop input { position: absolute; opacity: 0; inset: 0; cursor: pointer; width: 100%; }
+.library-drop:focus-within { outline: 2px solid var(--fp-blue); }
+.library-drop span { min-width: 0; }
+.library-drop b,.library-drop small { display: block; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.library-drop small { color: var(--fp-faint); font-size: 10px; }
+.library-upload progress { grid-column: 1/-1; width: 100%; }
+.library-workspace { display: grid; grid-template-columns: minmax(240px,.82fr) minmax(0,1.3fr); gap: 11px; margin-top: 12px; }
+.library-files,.library-preview { min-width: 0; background: var(--fp-surface); border: 1px solid var(--fp-line); border-radius: 10px; overflow: hidden; }
+.library-filters { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; padding: 8px; border-bottom: 1px solid var(--fp-line); }
+.library-filters label { position: relative; grid-column: 1/-1; }
+.library-filters label svg { position: absolute; left: 8px; top: 9px; color: var(--fp-faint); }
+.library-filters label input { padding-left: 30px; }
+.library-filters select,.library-upload select { font-size: 11px; }
+.library-list { max-height: 550px; overflow-y: auto; }
+.library-list button { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 8px; width: 100%; padding: 8px; border-bottom: 1px solid var(--fp-line); text-align: left; color: var(--fp-muted); font-size: 11px; }
+.library-list button:hover,.library-list button[aria-pressed="true"] { background: var(--fp-raised); }
+.library-list button[aria-pressed="true"] { box-shadow: inset 2px 0 var(--fp-blue); }
+.library-list button > span { min-width: 0; }
+.library-list b { color: var(--fp-text); font-size: 12px; }
+.library-list small,.library-list b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.library-file-icon { display: grid; place-items: center; background: var(--fp-raised); color: var(--fp-blue); width: 34px; height: 35px; border-radius: 6px; }
+.library-preview header,.library-actions,.library-integrity { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 6px; padding: 9px 10px; border-bottom: 1px solid var(--fp-line); }
+.library-preview header > div { min-width: 0; }
+.library-preview header h2 { font-weight: 650; font-size: 14px; overflow-wrap: anywhere; }
+.library-preview header p,.library-integrity,.library-notice,.library-empty { color: var(--fp-muted); font-size: 11px; }
+.library-integrity { justify-content: flex-start; }
+.library-integrity code { overflow-wrap: anywhere; }
+.library-actions { justify-content: flex-end; border: 0; }
+.library-empty { display: grid; justify-items: center; gap: 5px; padding: 20px; text-align: center; }
+.library-notice { padding: 8px 0; }
+@media(max-width:710px) { .library-workspace { grid-template-columns: minmax(0,1fr); } .library-list { max-height: 240px; } }
+@media(max-width:620px) { .library-upload { grid-template-columns: repeat(2,minmax(0,1fr)); } .library-drop { grid-column: 1/-1; } }
+
+.library-upload { padding: 12px; gap: 9px; }
+.library-filters { padding: 11px; gap: 8px; }
+.library-drop b, .library-list b { font-size: 14px; }
+.library-list button { min-height: 55px; padding: 9px 10px; }
+.library-list small, .library-preview header p, .library-integrity, .library-notice, .library-empty { font-size: 12px; }
+.library-preview header h2 { font-size: 16px; }
+.library-preview header, .library-actions, .library-integrity { padding: 11px 12px; }
+@media(max-width: 620px) {
+  .library-upload > button { grid-column: 1 / -1; }
+  .library-drop { min-height: 58px; }
+  .library-list { max-height: 280px; }
+  .library-preview header { align-items: flex-start; }
+  .library-preview header h2 { max-width: 100%; }
+}
