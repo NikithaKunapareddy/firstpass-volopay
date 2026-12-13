@@ -1,24 +1,26 @@
 "use client";
 
-import { Component, useEffect, useMemo, useRef, type ReactNode } from "react";
+import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useReducedMotion } from "framer-motion";
 import {
   CanvasTexture,
   CatmullRomCurve3,
   Color,
-  DoubleSide,
   ExtrudeGeometry,
   Group,
   MathUtils,
   Mesh,
   MeshStandardMaterial,
+  PMREMGenerator,
   Shape,
   SRGBColorSpace,
   TubeGeometry,
   Vector2,
   Vector3,
 } from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { Check, FileCheck2, ShieldCheck } from "lucide-react";
 import { useTheme } from "@/lib/theme";
 
 type ThemeMode = "light" | "dark";
@@ -30,15 +32,12 @@ interface Palette {
   docSurface: string;
   docEdge: string;
   docShadow: string;
-  scannerBase: string;
-  scannerMetal: string;
-  scannerGlass: string;
+  enginePlate: string;
+  engineTrim: string;
+  engineGlass: string;
   blue: string;
   cyan: string;
   teal: string;
-  emerald: string;
-  navyText: string;
-  mutedText: string;
   ambientIntensity: number;
   keyIntensity: number;
 }
@@ -46,45 +45,39 @@ interface Palette {
 const PALETTES: Record<ThemeMode, Palette> = {
   dark: {
     bg: "#081226",
-    gridMain: "#1e3a6d",
-    gridSub: "#122447",
-    docSurface: "#f8fafc",
-    docEdge: "#cbd5e1",
-    docShadow: "#030916",
-    scannerBase: "#0f2347",
-    scannerMetal: "#6488c4",
-    scannerGlass: "#1e4b8f",
+    gridMain: "#24437a",
+    gridSub: "#152a50",
+    docSurface: "#ffffff",
+    docEdge: "#dbeafe",
+    docShadow: "#020612",
+    enginePlate: "#11284d",
+    engineTrim: "#3b82f6",
+    engineGlass: "#38bdf8",
     blue: "#3b82f6",
     cyan: "#38bdf8",
     teal: "#14b8a6",
-    emerald: "#10b981",
-    navyText: "#0f172a",
-    mutedText: "#64748b",
-    ambientIntensity: 0.9,
-    keyIntensity: 2.1,
+    ambientIntensity: 0.95,
+    keyIntensity: 2.2,
   },
   light: {
     bg: "#e9f2ff",
-    gridMain: "#9ec0ee",
-    gridSub: "#c8ddf9",
+    gridMain: "#94b8e8",
+    gridSub: "#c6dcf8",
     docSurface: "#ffffff",
-    docEdge: "#dbeafe",
-    docShadow: "#93b8ea",
-    scannerBase: "#dbeafe",
-    scannerMetal: "#5b82bf",
-    scannerGlass: "#93c5fd",
-    blue: "#2563eb",
-    cyan: "#0284c7",
+    docEdge: "#e0ecff",
+    docShadow: "#8fb4e6",
+    enginePlate: "#dbeafe",
+    engineTrim: "#0284c7",
+    engineGlass: "#38bdf8",
+    blue: "#0284c7",
+    cyan: "#06b6d4",
     teal: "#0d9488",
-    emerald: "#059669",
-    navyText: "#0f2544",
-    mutedText: "#475569",
-    ambientIntensity: 1.15,
-    keyIntensity: 1.85,
+    ambientIntensity: 1.25,
+    keyIntensity: 1.9,
   },
 };
 
-function createRoundedSlabGeometry(width: number, height: number, depth: number, radius = 0.08): ExtrudeGeometry {
+function createRoundedSlabGeometry(width: number, height: number, depth: number, radius = 0.09): ExtrudeGeometry {
   const hw = width / 2;
   const hh = height / 2;
   const r = Math.min(radius, hw, hh);
@@ -102,18 +95,21 @@ function createRoundedSlabGeometry(width: number, height: number, depth: number,
   const geom = new ExtrudeGeometry(shape, {
     depth,
     bevelEnabled: true,
-    bevelThickness: 0.015,
-    bevelSize: 0.015,
-    bevelSegments: 3,
+    bevelThickness: 0.018,
+    bevelSize: 0.018,
+    bevelSegments: 4,
   });
   geom.center();
   return geom;
 }
 
-function createDocumentTexture(
-  title: string,
-  subtitle: string,
+/**
+ * Clean, bold geometric document surface without tiny illegible text.
+ * Uses structured blocks, header pill, line-item bars, and total summary bar.
+ */
+function createCleanDocTexture(
   accentHex: string,
+  secondaryHex: string,
   rows: number,
   verified = false,
 ): CanvasTexture {
@@ -125,65 +121,72 @@ function createDocumentTexture(
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Subtle top accent bar
+    // Top accent strip
     ctx.fillStyle = accentHex;
-    ctx.fillRect(0, 0, canvas.width, 20);
+    ctx.fillRect(0, 0, canvas.width, 18);
 
-    // Header badge
+    // Header badge block (bold & readable at distance)
     ctx.fillStyle = accentHex;
     ctx.beginPath();
-    ctx.roundRect(38, 52, 168, 42, 10);
+    ctx.roundRect(42, 50, 176, 36, 10);
     ctx.fill();
 
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "700 22px Inter, system-ui, sans-serif";
-    ctx.fillText(title, 54, 80);
-
-    // Subtitle
-    ctx.fillStyle = "#475569";
-    ctx.font = "600 20px Inter, system-ui, sans-serif";
-    ctx.fillText(subtitle, 38, 134);
+    // Header metadata blocks
+    ctx.fillStyle = "#e2e8f0";
+    ctx.beginPath();
+    ctx.roundRect(42, 108, 240, 18, 8);
+    ctx.fill();
+    ctx.fillStyle = "#cbd5e1";
+    ctx.beginPath();
+    ctx.roundRect(356, 54, 114, 28, 8);
+    ctx.fill();
 
     // Divider
     ctx.fillStyle = "#e2e8f0";
-    ctx.fillRect(38, 158, 436, 3);
+    ctx.fillRect(42, 150, 428, 3);
 
-    // Structured line items
+    // Structured line-item rows
     for (let i = 0; i < rows; i++) {
-      const y = 190 + i * 74;
+      const y = 182 + i * 82;
       ctx.fillStyle = i % 2 === 0 ? "#f1f5f9" : "#f8fafc";
       ctx.beginPath();
-      ctx.roundRect(38, y, 436, 52, 10);
+      ctx.roundRect(42, y, 428, 58, 12);
       ctx.fill();
 
-      // Left indicator dot
-      ctx.fillStyle = verified ? "#10b981" : accentHex;
+      // Status dot
+      ctx.fillStyle = verified ? secondaryHex : accentHex;
       ctx.beginPath();
-      ctx.arc(64, y + 26, 7, 0, Math.PI * 2);
+      ctx.arc(72, y + 29, 8, 0, Math.PI * 2);
       ctx.fill();
 
-      // Description bar
+      // Line description bar
       ctx.fillStyle = "#94a3b8";
       ctx.beginPath();
-      ctx.roundRect(88, y + 18, 190 - (i % 2) * 32, 14, 7);
+      ctx.roundRect(100, y + 21, 180 - (i % 2) * 36, 16, 8);
       ctx.fill();
 
       // Amount pill
-      ctx.fillStyle = verified ? "#d1fae5" : "#dbeafe";
+      ctx.fillStyle = verified ? "#ccfbf1" : "#dbeafe";
       ctx.beginPath();
-      ctx.roundRect(360, y + 14, 94, 24, 8);
+      ctx.roundRect(352, y + 15, 96, 28, 8);
       ctx.fill();
     }
 
-    // Bottom summary bar
-    ctx.fillStyle = verified ? "#ecfdf5" : "#eff6ff";
+    // Bottom total summary bar
+    ctx.fillStyle = verified ? "#f0fdfa" : "#eff6ff";
     ctx.beginPath();
-    ctx.roundRect(38, 560, 436, 62, 12);
+    ctx.roundRect(42, 554, 428, 64, 14);
     ctx.fill();
 
-    ctx.fillStyle = verified ? "#059669" : "#1e40af";
-    ctx.font = "700 22px Inter, system-ui, sans-serif";
-    ctx.fillText(verified ? "READY FOR SUBMISSION" : "100% DETERMINISTIC", 60, 599);
+    ctx.fillStyle = verified ? secondaryHex : accentHex;
+    ctx.beginPath();
+    ctx.roundRect(62, 574, 148, 24, 8);
+    ctx.fill();
+
+    ctx.fillStyle = verified ? "#99f6e4" : "#bfdbfe";
+    ctx.beginPath();
+    ctx.roundRect(336, 574, 112, 24, 8);
+    ctx.fill();
   }
   const tex = new CanvasTexture(canvas);
   tex.colorSpace = SRGBColorSpace;
@@ -191,71 +194,62 @@ function createDocumentTexture(
   return tex;
 }
 
-function createCheckpointTexture(label: string, active: boolean, palette: Palette): CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = 256;
-  canvas.height = 128;
-  const ctx = canvas.getContext("2d");
-  if (ctx) {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = active ? palette.emerald : palette.scannerBase;
-    ctx.beginPath();
-    ctx.roundRect(8, 16, 240, 96, 24);
-    ctx.fill();
-
-    ctx.strokeStyle = active ? "#6ee7b7" : palette.cyan;
-    ctx.lineWidth = 4;
-    ctx.stroke();
-
-    ctx.fillStyle = active ? "#ffffff" : palette.blue;
-    ctx.font = "700 34px Inter, system-ui, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(label, 128, 66);
-  }
-  const tex = new CanvasTexture(canvas);
-  tex.colorSpace = SRGBColorSpace;
-  return tex;
+function SceneEnvironment() {
+  const { gl, scene, invalidate } = useThree();
+  useEffect(() => {
+    const room = new RoomEnvironment();
+    const generator = new PMREMGenerator(gl);
+    const env = generator.fromScene(room, 0.04);
+    const prev = scene.environment;
+    scene.environment = env.texture;
+    room.dispose();
+    generator.dispose();
+    invalidate();
+    return () => {
+      scene.environment = prev;
+      env.dispose();
+    };
+  }, [gl, scene, invalidate]);
+  return null;
 }
 
 interface DocumentSlabProps {
   position: [number, number, number];
   rotation: [number, number, number];
   size: [number, number, number];
-  title: string;
-  subtitle: string;
   accent: string;
+  secondary: string;
   rows: number;
   verified?: boolean;
+  scanBeam?: boolean;
   palette: Palette;
   floatPhase: number;
   floatAmp?: number;
   motion: boolean;
-  enterOffset?: number;
 }
 
 function DocumentSlab({
   position,
   rotation,
   size,
-  title,
-  subtitle,
   accent,
+  secondary,
   rows,
   verified = false,
+  scanBeam = false,
   palette,
   floatPhase,
   floatAmp = 0.055,
   motion,
-  enterOffset = 0,
 }: DocumentSlabProps) {
   const groupRef = useRef<Group>(null);
+  const beamRef = useRef<Mesh>(null);
   const [w, h, d] = size;
 
-  const slabGeom = useMemo(() => createRoundedSlabGeometry(w, h, d, 0.08), [w, h, d]);
+  const slabGeom = useMemo(() => createRoundedSlabGeometry(w, h, d, 0.09), [w, h, d]);
   const docTex = useMemo(
-    () => createDocumentTexture(title, subtitle, accent, rows, verified),
-    [title, subtitle, accent, rows, verified],
+    () => createCleanDocTexture(accent, secondary, rows, verified),
+    [accent, secondary, rows, verified],
   );
 
   useEffect(() => {
@@ -272,203 +266,166 @@ function DocumentSlab({
       return;
     }
     const t = clock.getElapsedTime();
-    const enter = Math.min(1, t / 1.15);
-    const easedEnter = 1 - Math.pow(1 - enter, 3);
-    const dy = Math.sin(t * 1.1 + floatPhase) * floatAmp;
-    const dx = (1 - easedEnter) * enterOffset;
-    groupRef.current.position.set(position[0] + dx, position[1] + dy, position[2]);
+    const dy = Math.sin(t * 1.05 + floatPhase) * floatAmp;
+    groupRef.current.position.set(position[0], position[1] + dy, position[2]);
+
+    if (beamRef.current && scanBeam) {
+      // Smooth vertical scan sweep across the Supplier Invoice
+      beamRef.current.position.y = Math.sin(t * 1.6) * (h * 0.38);
+    }
   });
 
   return (
     <group ref={groupRef} position={position} rotation={rotation}>
       <mesh geometry={slabGeom} castShadow receiveShadow>
-        <meshStandardMaterial color={palette.docEdge} roughness={0.35} metalness={0.08} />
+        <meshPhysicalMaterial
+          color={palette.docEdge}
+          roughness={0.28}
+          metalness={0.05}
+          clearcoat={0.45}
+          clearcoatRoughness={0.2}
+        />
       </mesh>
-      <mesh position={[0, 0, d / 2 + 0.017]}>
+      <mesh position={[0, 0, d / 2 + 0.02]}>
         <planeGeometry args={[w * 0.92, h * 0.92]} />
         <meshBasicMaterial map={docTex} />
       </mesh>
-      {/* Soft shadow plate beneath document */}
-      <mesh position={[0.04, -h / 2 - 0.14, -0.05]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[w * 0.95, 0.5]} />
+
+      {/* Sophisticated scan light bar travelling across the invoice */}
+      {scanBeam && (
+        <mesh ref={beamRef} position={[0, 0, d / 2 + 0.035]}>
+          <boxGeometry args={[w * 0.94, 0.045, 0.02]} />
+          <meshBasicMaterial color={palette.cyan} transparent opacity={0.85} />
+        </mesh>
+      )}
+
+      {/* Soft ground shadow plate */}
+      <mesh position={[0.04, -h / 2 - 0.16, -0.04]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[w * 0.9, 0.45]} />
         <meshBasicMaterial color={palette.docShadow} transparent opacity={0.14} depthWrite={false} />
       </mesh>
     </group>
   );
 }
 
-function VerificationScanner({ palette, motion }: { palette: Palette; motion: boolean }) {
-  const beamRef = useRef<Mesh>(null);
-  const ringRef = useRef<Mesh>(null);
-  const baseGeom = useMemo(() => createRoundedSlabGeometry(1.75, 0.22, 1.35, 0.14), []);
+/**
+ * Elegant floating financial verification mechanism (replaces mechanical gate).
+ */
+function FloatingValidationEngine({ palette, motion }: { palette: Palette; motion: boolean }) {
+  const engineRef = useRef<Group>(null);
+  const coreRef = useRef<Mesh>(null);
+  const outerGeom = useMemo(() => createRoundedSlabGeometry(1.38, 1.56, 0.12, 0.16), []);
+  const innerGeom = useMemo(() => createRoundedSlabGeometry(0.92, 1.08, 0.16, 0.12), []);
 
-  useEffect(() => () => baseGeom.dispose(), [baseGeom]);
+  useEffect(() => {
+    return () => {
+      outerGeom.dispose();
+      innerGeom.dispose();
+    };
+  }, [outerGeom, innerGeom]);
 
   useFrame(({ clock }) => {
     if (!motion) return;
     const t = clock.getElapsedTime();
-    if (beamRef.current) {
-      beamRef.current.position.y = 0.45 + Math.sin(t * 2.1) * 0.42;
+    if (engineRef.current) {
+      engineRef.current.position.y = 0.04 + Math.sin(t * 1.1 + 0.8) * 0.06;
     }
-    if (ringRef.current) {
-      const mat = ringRef.current.material as MeshStandardMaterial;
-      mat.emissiveIntensity = 0.65 + Math.sin(t * 2.4) * 0.25;
+    if (coreRef.current) {
+      const mat = coreRef.current.material as MeshStandardMaterial;
+      mat.emissiveIntensity = 0.45 + Math.sin(t * 2.2) * 0.2;
     }
   });
 
   return (
-    <group position={[0.05, -0.35, 0]} rotation={[0.08, -0.24, 0]}>
-      {/* Scanner base plinth */}
-      <mesh geometry={baseGeom} position={[0, -0.42, 0]} receiveShadow castShadow>
-        <meshStandardMaterial color={palette.scannerBase} roughness={0.3} metalness={0.35} />
-      </mesh>
-
-      {/* Glowing cyan base rim */}
-      <mesh ref={ringRef} position={[0, -0.3, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.78, 0.022, 12, 48]} />
-        <meshStandardMaterial
-          color={palette.cyan}
-          emissive={palette.cyan}
-          emissiveIntensity={0.8}
-          roughness={0.2}
+    <group ref={engineRef} position={[0.1, 0.04, 0.05]} rotation={[0.06, -0.14, 0]}>
+      {/* Frosted glass verification plate */}
+      <mesh geometry={outerGeom} castShadow receiveShadow>
+        <meshPhysicalMaterial
+          color={palette.enginePlate}
+          roughness={0.15}
+          metalness={0.15}
+          transmission={0.35}
+          thickness={0.4}
+          clearcoat={0.9}
+          transparent
+          opacity={0.92}
         />
       </mesh>
 
-      {/* Left & right scanner pillars */}
-      {[-0.76, 0.76].map((x) => (
-        <mesh key={x} position={[x, 0.36, 0]} castShadow>
-          <boxGeometry args={[0.12, 1.48, 0.18]} />
-          <meshStandardMaterial color={palette.scannerMetal} roughness={0.25} metalness={0.65} />
+      {/* Luminous verification core */}
+      <mesh ref={coreRef} geometry={innerGeom} position={[0, 0, 0.02]}>
+        <meshStandardMaterial
+          color={palette.engineTrim}
+          emissive={palette.cyan}
+          emissiveIntensity={0.55}
+          roughness={0.22}
+          metalness={0.45}
+          transparent
+          opacity={0.82}
+        />
+      </mesh>
+
+      {/* Subtle horizontal rule bars inside the engine */}
+      {[-0.24, 0, 0.24].map((y, idx) => (
+        <mesh key={idx} position={[0, y, 0.115]}>
+          <boxGeometry args={[0.56, 0.045, 0.02]} />
+          <meshBasicMaterial color="#ffffff" transparent opacity={0.85} />
         </mesh>
       ))}
-
-      {/* Top scanner bridge */}
-      <mesh position={[0, 1.12, 0]} castShadow>
-        <boxGeometry args={[1.66, 0.12, 0.22]} />
-        <meshStandardMaterial color={palette.scannerMetal} roughness={0.25} metalness={0.65} />
-      </mesh>
-
-      {/* Translucent glass scanning gate */}
-      <mesh position={[0, 0.36, 0]}>
-        <planeGeometry args={[1.4, 1.38]} />
-        <meshPhysicalMaterial
-          color={palette.scannerGlass}
-          transparent
-          opacity={0.2}
-          roughness={0.12}
-          metalness={0.1}
-          side={DoubleSide}
-        />
-      </mesh>
-
-      {/* Animated horizontal laser scan beam */}
-      <mesh ref={beamRef} position={[0, 0.45, 0.02]}>
-        <boxGeometry args={[1.44, 0.032, 0.08]} />
-        <meshBasicMaterial color={palette.cyan} transparent opacity={0.92} />
-      </mesh>
     </group>
   );
 }
 
-function CheckpointNode({
-  label,
+function TealVerificationSeal({
   position,
-  index,
   palette,
   motion,
 }: {
-  label: string;
   position: [number, number, number];
-  index: number;
   palette: Palette;
   motion: boolean;
 }) {
-  const ringRef = useRef<Mesh>(null);
-  const plaqueTex = useMemo(() => createCheckpointTexture(label, true, palette), [label, palette]);
-  const plinthGeom = useMemo(() => createRoundedSlabGeometry(0.68, 0.16, 0.48, 0.08), []);
-
-  useEffect(() => {
-    return () => {
-      plaqueTex.dispose();
-      plinthGeom.dispose();
-    };
-  }, [plaqueTex, plinthGeom]);
-
-  useFrame(({ clock }) => {
-    if (!ringRef.current) return;
-    const mat = ringRef.current.material as MeshStandardMaterial;
-    if (!motion) {
-      mat.emissiveIntensity = 0.85;
-      return;
-    }
-    const cycle = (clock.getElapsedTime() * 0.7) % 4;
-    const dist = Math.abs(cycle - index);
-    const active = dist < 0.75 || cycle > 3.2;
-    mat.emissiveIntensity = active ? 1.25 : 0.28;
-  });
-
-  return (
-    <group position={position} rotation={[0.12, -0.22, 0]}>
-      <mesh geometry={plinthGeom} castShadow receiveShadow>
-        <meshStandardMaterial color={palette.scannerBase} roughness={0.32} metalness={0.3} />
-      </mesh>
-      <mesh ref={ringRef} position={[0, 0.1, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.24, 0.022, 10, 32]} />
-        <meshStandardMaterial
-          color={palette.teal}
-          emissive={palette.emerald}
-          emissiveIntensity={0.85}
-        />
-      </mesh>
-      <mesh position={[0, 0.36, 0.04]}>
-        <planeGeometry args={[0.72, 0.36]} />
-        <meshBasicMaterial map={plaqueTex} transparent />
-      </mesh>
-    </group>
-  );
-}
-
-function ReadinessSeal({ position, palette, motion }: { position: [number, number, number]; palette: Palette; motion: boolean }) {
   const sealRef = useRef<Group>(null);
 
   useFrame(({ clock }) => {
     if (!sealRef.current || !motion) return;
     const t = clock.getElapsedTime();
-    const s = 1 + Math.sin(t * 2.2) * 0.045;
-    sealRef.current.scale.set(s, s, s);
+    const pulse = 1 + Math.sin(t * 2.0) * 0.04;
+    sealRef.current.scale.set(pulse, pulse, pulse);
+    sealRef.current.position.y = position[1] + Math.sin(t * 1.05 + 3.2) * 0.055;
   });
 
   return (
-    <group ref={sealRef} position={position} rotation={[0.05, -0.25, 0]}>
-      {/* Outer emerald glow ring */}
+    <group ref={sealRef} position={position} rotation={[0.04, -0.2, 0]}>
+      {/* Outer teal ring */}
       <mesh>
-        <torusGeometry args={[0.38, 0.035, 16, 48]} />
+        <torusGeometry args={[0.38, 0.036, 16, 48]} />
         <meshStandardMaterial
-          color={palette.emerald}
-          emissive={palette.emerald}
-          emissiveIntensity={0.9}
+          color={palette.teal}
+          emissive={palette.teal}
+          emissiveIntensity={0.65}
           roughness={0.2}
         />
       </mesh>
-      {/* Inner emerald badge disc */}
-      <mesh>
-        <cylinderGeometry args={[0.34, 0.34, 0.06, 36]} />
-        <meshStandardMaterial
-          color={palette.emerald}
+      {/* Inner teal medallion */}
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.34, 0.34, 0.07, 40]} />
+        <meshPhysicalMaterial
+          color={palette.teal}
           emissive={palette.teal}
-          emissiveIntensity={0.45}
+          emissiveIntensity={0.35}
           roughness={0.22}
-          metalness={0.18}
+          clearcoat={0.75}
         />
       </mesh>
-      {/* 3D White Checkmark */}
-      <group position={[0, 0, 0.045]} rotation={[0, 0, -0.22]}>
-        <mesh position={[-0.08, -0.02, 0]} rotation={[0, 0, 0.65]}>
-          <boxGeometry args={[0.14, 0.052, 0.04]} />
+      {/* Crisp white 3D checkmark */}
+      <group position={[0, 0, 0.05]} rotation={[0, 0, -0.18]}>
+        <mesh position={[-0.08, -0.02, 0]} rotation={[0, 0, 0.68]}>
+          <boxGeometry args={[0.14, 0.054, 0.04]} />
           <meshBasicMaterial color="#ffffff" />
         </mesh>
         <mesh position={[0.06, 0.03, 0]} rotation={[0, 0, -0.78]}>
-          <boxGeometry args={[0.26, 0.052, 0.04]} />
+          <boxGeometry args={[0.26, 0.054, 0.04]} />
           <meshBasicMaterial color="#ffffff" />
         </mesh>
       </group>
@@ -479,51 +436,39 @@ function ReadinessSeal({ position, palette, motion }: { position: [number, numbe
 function WorkflowConnections({ palette, motion }: { palette: Palette; motion: boolean }) {
   const paths = useMemo(() => {
     const specs: { pts: [number, number, number][]; color: string; speed: number; offset: number }[] = [
-      // PO -> Scanner
+      // Purchase Order -> Validation Engine
       {
-        pts: [[-2.05, 0.62, -1.1], [-1.05, 0.42, -0.55], [-0.2, 0.15, -0.08]],
+        pts: [[-2.05, 0.65, -0.75], [-1.1, 0.45, -0.35], [-0.45, 0.2, 0.0]],
         color: palette.blue,
-        speed: 0.42,
-        offset: 0.1,
+        speed: 0.44,
+        offset: 0.0,
       },
-      // Supplier Invoice -> Scanner
+      // Supplier Invoice -> Validation Engine
       {
-        pts: [[-1.65, 0.02, 0.55], [-0.85, -0.02, 0.32], [-0.15, -0.04, 0.05]],
+        pts: [[-1.75, 0.02, 0.65], [-0.95, 0.04, 0.38], [-0.45, 0.04, 0.08]],
         color: palette.cyan,
         speed: 0.48,
-        offset: 0.35,
+        offset: 0.25,
       },
-      // GRN -> Scanner
+      // GRN & Delivery Proof -> Validation Engine
       {
-        pts: [[-2.0, -0.82, 0.35], [-1.05, -0.58, 0.2], [-0.15, -0.35, 0.04]],
-        color: palette.teal,
-        speed: 0.38,
-        offset: 0.6,
-      },
-      // Delivery Proof -> Scanner
-      {
-        pts: [[-0.85, -1.08, -0.95], [-0.45, -0.78, -0.48], [-0.08, -0.45, -0.05]],
-        color: palette.cyan,
+        pts: [[-1.65, -0.82, 0.15], [-0.95, -0.52, 0.12], [-0.4, -0.2, 0.05]],
+        color: palette.blue,
         speed: 0.4,
-        offset: 0.85,
+        offset: 0.5,
       },
-      // Scanner -> Checkpoints -> Verified Invoice
+      // Validation Engine -> Verified Invoice
       {
-        pts: [
-          [0.25, -0.15, 0.05],
-          [1.0, 0.02, 0.22],
-          [1.65, 0.12, 0.32],
-          [2.25, 0.22, 0.45],
-        ],
-        color: palette.emerald,
-        speed: 0.44,
-        offset: 0.2,
+        pts: [[0.65, 0.04, 0.08], [1.28, 0.12, 0.22], [1.9, 0.16, 0.35]],
+        color: palette.teal,
+        speed: 0.46,
+        offset: 0.72,
       },
     ];
 
     return specs.map((spec) => {
       const curve = new CatmullRomCurve3(spec.pts.map((p) => new Vector3(...p)));
-      const tube = new TubeGeometry(curve, 36, 0.016, 8, false);
+      const tube = new TubeGeometry(curve, 40, 0.018, 10, false);
       return { ...spec, curve, tube };
     });
   }, [palette]);
@@ -553,14 +498,14 @@ function WorkflowConnections({ palette, motion }: { palette: Palette; motion: bo
       {paths.map((p, idx) => (
         <group key={idx}>
           <mesh geometry={p.tube}>
-            <meshBasicMaterial color={p.color} transparent opacity={0.62} />
+            <meshBasicMaterial color={p.color} transparent opacity={0.68} />
           </mesh>
           <mesh
             ref={(el) => {
               particleRefs.current[idx] = el;
             }}
           >
-            <sphereGeometry args={[0.048, 12, 12]} />
+            <sphereGeometry args={[0.052, 12, 12]} />
             <meshBasicMaterial color={p.color} />
           </mesh>
         </group>
@@ -583,8 +528,8 @@ function PipelineScene({
 
   useFrame((_, delta) => {
     if (!rootRef.current) return;
-    const targetRx = 0.12 - pointer.y * 0.08;
-    const targetRy = -0.14 + pointer.x * 0.14;
+    const targetRx = 0.08 - pointer.y * 0.07;
+    const targetRy = -0.06 + pointer.x * 0.12;
     const step = Math.min(delta, 0.05);
     rootRef.current.rotation.x = MathUtils.damp(rootRef.current.rotation.x, targetRx, 5, step);
     rootRef.current.rotation.y = MathUtils.damp(rootRef.current.rotation.y, targetRy, 5, step);
@@ -593,105 +538,93 @@ function PipelineScene({
 
   return (
     <>
+      <SceneEnvironment />
       <ambientLight intensity={palette.ambientIntensity} />
-      <directionalLight position={[-4, 6, 6]} intensity={palette.keyIntensity} color="#ffffff" castShadow />
-      <directionalLight position={[4, 3, 2]} intensity={0.75} color={palette.cyan} />
-      <pointLight position={[0.1, 0.8, 1.8]} intensity={4.5} distance={8} color={palette.blue} />
+      <directionalLight position={[-4, 6, 7]} intensity={palette.keyIntensity} color="#ffffff" castShadow />
+      <directionalLight position={[4, 3, 3]} intensity={0.8} color={palette.cyan} />
 
-      <group ref={rootRef} position={[0, 0.05, 0]}>
-        {/* Subtle isometric architectural floor grid */}
+      <group ref={rootRef} position={[0, 0.08, 0]}>
+        {/* Very subtle architectural floor grid (~50% reduced opacity) */}
         <gridHelper
-          args={[14, 24, palette.gridMain, palette.gridSub]}
-          position={[0, -1.55, -0.2]}
-          rotation={[0, 0.25, 0]}
-        />
+          args={[14, 22, palette.gridMain, palette.gridSub]}
+          position={[0, -1.6, -0.2]}
+          rotation={[0, 0.2, 0]}
+        >
+          <lineBasicMaterial attach="material" color={palette.gridMain} transparent opacity={0.18} />
+        </gridHelper>
 
-        {/* 1. Purchase Order (positioned behind Invoice) */}
+        {/* LEFT STAGE: Purchase Order (behind) + Supplier Invoice (prominent front) + GRN/POD */}
         <DocumentSlab
-          position={[-2.25, 0.65, -1.25]}
+          position={[-2.35, 0.55, -0.85]}
           rotation={[0.04, 0.22, -0.02]}
-          size={[1.22, 1.56, 0.08]}
-          title="PO-101"
-          subtitle="Purchase Order"
+          size={[1.56, 2.02, 0.1]}
           accent={palette.blue}
+          secondary={palette.cyan}
           rows={4}
           palette={palette}
-          floatPhase={0.4}
+          floatPhase={0.3}
           motion={motion}
         />
 
-        {/* 2. Floating Supplier Invoice Document (front-left) */}
         <DocumentSlab
-          position={[-1.78, 0.05, 0.58]}
-          rotation={[0.05, 0.26, -0.01]}
-          size={[1.32, 1.68, 0.09]}
-          title="INVOICE"
-          subtitle="INV-2026-104"
+          position={[-1.92, -0.02, 0.58]}
+          rotation={[0.05, 0.24, -0.01]}
+          size={[1.68, 2.18, 0.11]}
           accent={palette.cyan}
+          secondary={palette.teal}
           rows={4}
+          scanBeam
           palette={palette}
-          floatPhase={1.5}
+          floatPhase={1.4}
           motion={motion}
-          enterOffset={-0.35}
         />
 
-        {/* 3a. Goods Receipt Note (GRN) */}
         <DocumentSlab
-          position={[-2.15, -0.92, 0.35]}
-          rotation={[0.08, 0.24, 0.02]}
-          size={[0.92, 1.12, 0.07]}
-          title="GRN-101"
-          subtitle="Goods Receipt"
+          position={[-2.42, -0.95, 0.22]}
+          rotation={[0.07, 0.2, 0.02]}
+          size={[1.04, 1.32, 0.08]}
           accent={palette.teal}
+          secondary={palette.teal}
           rows={3}
           palette={palette}
-          floatPhase={2.6}
+          floatPhase={2.5}
           floatAmp={0.04}
           motion={motion}
         />
 
-        {/* 3b. Delivery Proof */}
         <DocumentSlab
-          position={[-0.9, -1.14, -1.05]}
-          rotation={[0.06, 0.18, 0.01]}
-          size={[0.88, 1.06, 0.07]}
-          title="POD"
-          subtitle="Delivery Proof"
+          position={[-1.25, -1.08, -0.78]}
+          rotation={[0.06, 0.16, 0.01]}
+          size={[0.98, 1.24, 0.08]}
           accent={palette.blue}
+          secondary={palette.cyan}
           rows={3}
           palette={palette}
-          floatPhase={3.4}
+          floatPhase={3.3}
           floatAmp={0.04}
           motion={motion}
         />
 
-        {/* 4. Central Invoice Verification Scanner */}
-        <VerificationScanner palette={palette} motion={motion} />
+        {/* CENTER STAGE: Floating Financial Validation Engine */}
+        <FloatingValidationEngine palette={palette} motion={motion} />
 
-        {/* 5. Animated Visual Connectors + Traveling Particles */}
+        {/* CURVED ANIMATED CONNECTION PATHS */}
         <WorkflowConnections palette={palette} motion={motion} />
 
-        {/* 6. Sequential Verification Checkpoints */}
-        <CheckpointNode label="PRICE" position={[0.95, 0.55, 0.15]} index={0} palette={palette} motion={motion} />
-        <CheckpointNode label="QTY" position={[1.45, 0.02, 0.25]} index={1} palette={palette} motion={motion} />
-        <CheckpointNode label="TAX" position={[0.98, -0.56, 0.35]} index={2} palette={palette} motion={motion} />
-        <CheckpointNode label="DOCS" position={[1.52, -0.82, -0.15]} index={3} palette={palette} motion={motion} />
-
-        {/* 7. Final Verified Invoice with Green Readiness Seal */}
+        {/* RIGHT STAGE: Final Verified Invoice + Teal Verification Seal */}
         <DocumentSlab
-          position={[2.45, 0.22, 0.45]}
-          rotation={[0.04, -0.24, 0.01]}
-          size={[1.34, 1.72, 0.095]}
-          title="VERIFIED"
-          subtitle="Certificate Ready"
-          accent={palette.emerald}
+          position={[2.22, 0.12, 0.38]}
+          rotation={[0.04, -0.22, 0.01]}
+          size={[1.68, 2.18, 0.11]}
+          accent={palette.teal}
+          secondary={palette.teal}
           rows={4}
           verified
           palette={palette}
-          floatPhase={4.2}
+          floatPhase={3.2}
           motion={motion}
         />
-        <ReadinessSeal position={[2.98, 0.88, 0.65]} palette={palette} motion={motion} />
+        <TealVerificationSeal position={[2.84, 0.96, 0.62]} palette={palette} motion={motion} />
       </group>
     </>
   );
@@ -717,7 +650,7 @@ function PipelineStaticFallback() {
         <span>INVOICE</span>
       </div>
       <div className="fallback-scanner">
-        <span>SCANNER</span>
+        <span>ENGINE</span>
       </div>
       <div className="fallback-doc fallback-verified">
         <span>VERIFIED</span>
@@ -726,12 +659,23 @@ function PipelineStaticFallback() {
   );
 }
 
+const VALIDATION_INDICATORS = ["PRICE", "QUANTITY", "TAX", "DOCUMENTS"] as const;
+
 export function InvoicePipelineHero() {
   const reducedMotion = useReducedMotion();
   const { theme } = useTheme();
   const pointer = useMemo(() => new Vector2(0, 0), []);
   const wake = useRef<() => void>(() => undefined);
   const palette = PALETTES[theme];
+  const [activeCheck, setActiveCheck] = useState(0);
+
+  useEffect(() => {
+    if (reducedMotion) return;
+    const timer = window.setInterval(() => {
+      setActiveCheck((prev) => (prev + 1) % VALIDATION_INDICATORS.length);
+    }, 1250);
+    return () => window.clearInterval(timer);
+  }, [reducedMotion]);
 
   return (
     <div
@@ -758,7 +702,7 @@ export function InvoicePipelineHero() {
           shadows
           dpr={[1, 1.75]}
           frameloop={reducedMotion ? "demand" : "always"}
-          camera={{ position: [0, 0.45, 7.6], fov: 36, near: 0.1, far: 40 }}
+          camera={{ position: [0, 0.35, 7.35], fov: 35, near: 0.1, far: 40 }}
           onCreated={({ gl, invalidate }) => {
             gl.setClearColor(new Color(palette.bg), 0);
             wake.current = invalidate;
@@ -768,7 +712,39 @@ export function InvoicePipelineHero() {
           <PipelineScene palette={palette} motion={!reducedMotion} pointer={pointer} />
         </Canvas>
       </PipelineFallbackBoundary>
+
+      {/* Crisp DOM-based typography overlays for workflow stages & validation indicators */}
+      <div className="pipeline-hud">
+        <div className="pipeline-stage-labels">
+          <span className="pipeline-stage-tag">
+            <FileCheck2 className="h-3.5 w-3.5 text-sky-500" />
+            Invoice · PO · GRN
+          </span>
+          <span className="pipeline-stage-tag pipeline-stage-center">
+            <ShieldCheck className="h-3.5 w-3.5 text-blue-500" />
+            Validation Engine
+          </span>
+          <span className="pipeline-stage-tag pipeline-stage-verified">
+            <Check className="h-3.5 w-3.5 text-teal-500" />
+            Verified · Ready
+          </span>
+        </div>
+
+        <div className="pipeline-indicators">
+          {VALIDATION_INDICATORS.map((label, idx) => {
+            const isActive = reducedMotion || idx <= activeCheck;
+            return (
+              <span
+                key={label}
+                className={`pipeline-indicator-pill ${isActive ? "is-active" : ""}`}
+              >
+                <span className="pipeline-indicator-dot" />
+                {label}
+              </span>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }
-

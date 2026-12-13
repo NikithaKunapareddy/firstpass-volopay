@@ -2,7 +2,7 @@
   --stage-background: #edf4ff;
   --stage-light: #d8e7fd;
   --stage-outline: #c0d2ec;
-  --stage-grid: #3a619324;
+  --stage-grid: #3a619312;
   --stage-halo: #6ba3ee48;
   position: relative;
   display: grid;
@@ -15,7 +15,7 @@
   --stage-background: #091325;
   --stage-light: #112e55;
   --stage-outline: #243c5c;
-  --stage-grid: #73a8ec25;
+  --stage-grid: #73a8ec12;
   --stage-halo: #1b52a86b;
 }
 .login-stage {
