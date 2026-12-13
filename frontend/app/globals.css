@@ -1,0 +1,121 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    --font-inter: "Inter Variable";
+    --font-display: "Space Grotesk Variable";
+    --font-mono: ui-monospace, SFMono-Regular, monospace;
+  }
+
+  html,
+  body {
+    @apply bg-[#F5F7FB] text-[#101828] antialiased transition-colors duration-200 dark:bg-[#0B1220] dark:text-[#F4F7FC];
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display), var(--font-inter), system-ui, sans-serif;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+@keyframes spectrumFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-18deg);
+  }
+}
+
+@keyframes float3d {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotateX(0deg);
+  }
+  50% {
+    transform: translate3d(0, -4px, 8px) rotateX(2deg);
+  }
+}
+
+.animate-spectrum {
+  background-size: 260% 260%;
+  animation: spectrumFlow 5.5s ease infinite;
+}
+
+.btn-3d-sheen {
+  position: relative;
+  overflow: hidden;
+  transform: translateZ(0);
+}
+
+.btn-3d-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.32),
+    transparent
+  );
+  transform: translateX(-140%) skewX(-18deg);
+  pointer-events: none;
+}
+
+.btn-3d-sheen:hover::after {
+  animation: shimmerSweep 0.85s ease forwards;
+}
+
+.animate-float-3d {
+  animation: float3d 4.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-spectrum,
+  .animate-float-3d,
+  .btn-3d-sheen:hover::after {
+    animation: none !important;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  @apply rounded-full bg-slate-300/80 dark:bg-slate-700/80;
+}
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-slate-400 dark:bg-slate-600;
+}
