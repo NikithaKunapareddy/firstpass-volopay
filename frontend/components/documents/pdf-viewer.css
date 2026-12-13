@@ -1,0 +1,40 @@
+.pdf-view { min-width: 0; flex: 1; display: flex; flex-direction: column; }
+.pdf-view:fullscreen { background: var(--fp-surface); }
+.pdf-view:fullscreen .pdf-viewport { flex: 1; }
+.pdf-controls, .pdf-controls-group { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; color: var(--fp-muted); font-size: 11px; }
+.pdf-controls { min-height: 40px; padding: 4px 7px; border-bottom: 1px solid var(--fp-line); }
+.pdf-controls .fp-icon { min-width: 25px; height: 26px; }
+.pdf-controls .fp-icon:disabled { opacity: .35; cursor: default; }
+.pdf-zoom { min-width: 30px; text-align: center; }
+.pdf-find { position: relative; display: flex; align-items: center; gap: 2px; }
+.pdf-find input { width: 78px; padding: 4px 5px; }
+.pdf-find small { min-width: 16px; font-variant-numeric: tabular-nums; }
+.pdf-controls select, .pdf-find input { border: 1px solid var(--fp-line); border-radius: 5px; background: var(--fp-bg); padding: 4px; }
+.pdf-download { margin-left: auto; }
+.pdf-viewport { height: clamp(390px,55dvh,650px); overflow: auto; background: #dbe3ef; color: #485977; padding: 15px; }
+.pdf-paper { position: relative; margin-inline: auto; background: #fff; box-shadow: 0 5px 20px #11224335; }
+.pdf-paper canvas { display: block; width: 100%; height: 100%; }
+.pdf-highlight { position: absolute; transform-origin: left top; pointer-events: none; background: #599aff4f; outline: 1.5px solid #3475de; border-radius: 1px; animation: fp-appear .24s ease-out; }
+.pdf-image { display: block; max-width: 100%; height: auto; margin-inline: auto; background: white; }
+
+.pdf-message { display: grid; align-content: center; justify-items: center; gap: 10px; min-height: 200px; color: #495a74; text-align: center; font-size: 13px; }
+.pdf-text-layer { position: absolute; inset: 0; overflow: clip; color-scheme: light; line-height: 1; text-align: initial; transform-origin: 0 0; text-size-adjust: none; --min-font-size: 1; }
+.pdf-text-layer :is(span,br) { position: absolute; white-space: pre; color: transparent; transform-origin: 0 0; cursor: text; }
+.pdf-text-layer > span { --font-height: 0px; --scale-x: 1; --rotate: 0deg; font-size: calc(var(--total-scale-factor) * var(--min-font-size) * var(--font-height)); transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(calc(1 / var(--min-font-size))); }
+.pdf-text-layer[data-main-rotation="90"] { transform: rotate(90deg) translateY(-100%); }
+.pdf-text-layer[data-main-rotation="180"] { transform: rotate(180deg) translate(-100%,-100%); }
+.pdf-text-layer[data-main-rotation="270"] { transform: rotate(270deg) translateX(-100%); }
+.pdf-text-layer ::selection { background: #5b98ff52; }
+
+.pdf-controls, .pdf-controls-group { gap: 4px; font-size: 12px; }
+.pdf-controls .fp-icon { min-width: 30px; height: 33px; }
+.pdf-find input { width: max(88px, 8ch); }
+@media (max-width: 620px) {
+  .pdf-controls { gap: 4px 7px; padding: 6px 7px; }
+  .pdf-controls .fp-icon { min-width: 34px; height: 37px; }
+  .pdf-controls select { min-height: 35px; min-width: 38px; }
+  .pdf-zoom { min-width: 34px; }
+  .pdf-find { order: 1; flex: 1 1 100%; }
+  .pdf-find input { flex: 1; min-width: 0; min-height: 37px; font-size: 16px; }
+  .pdf-viewport { height: clamp(272px, 56svh, 520px); padding: 10px; }
+}
