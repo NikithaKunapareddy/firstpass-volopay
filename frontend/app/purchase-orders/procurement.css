@@ -1,0 +1,56 @@
+.procurement-filters { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr); gap: 7px; margin-bottom: 10px; }
+.procurement-filters label { position: relative; min-width: 0; }
+.procurement-filters label svg { position: absolute; left: 9px; top: 11px; color: var(--fp-faint); }
+.procurement-filters label input { padding-left: 31px; }
+.procurement-ledger { border: 1px solid var(--fp-line); border-radius: 9px; background: var(--fp-surface); overflow: hidden; }
+.procurement-labels,.procurement-row { display: grid; grid-template-columns: minmax(0,1.25fr) minmax(0,1.15fr) minmax(0,.65fr) minmax(0,.45fr) minmax(0,.65fr); gap: 7px; align-items: center; padding: 8px 11px; border-bottom: 1px solid var(--fp-line); color: var(--fp-muted); font-size: 11px; }
+.procurement-labels > *, .procurement-row > * { min-width: 0; overflow-wrap: anywhere; }
+.procurement-labels { background: var(--fp-raised); color: var(--fp-faint); font-weight: 650; }
+.procurement-row:last-child { border: 0; }
+.procurement-row b { color: var(--fp-text); }
+.procurement-row small { display: block; color: var(--fp-muted); font-size: 10px; }
+.procurement-order,.procurement-order a { display: flex; gap: 6px; align-items: center; }
+.procurement-order a,.procurement-association b { color: var(--fp-blue); font-weight: 650; }
+.procurement-order span > span { margin-top: 2px; }
+.procurement-icon { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 7px; color: var(--fp-blue); background: var(--fp-raised); }
+.procurement-utilization > div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 5px; }
+.procurement-utilization progress { width: 100%; height: 6px; border: 0; border-radius: 4px; overflow: hidden; accent-color: #5289f5; background: var(--fp-line); }
+.procurement-utilization progress::-webkit-progress-bar { background: var(--fp-line); }
+.procurement-utilization progress::-webkit-progress-value { background: linear-gradient(90deg,#548bff,#43cbe6); border-radius: 4px; }
+.procurement-empty { padding: 14px; color: var(--fp-muted); font-size: 11px; }
+.procurement-summary { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); padding: 10px 0; margin-bottom: 10px; border-block: 1px solid var(--fp-line); }
+.procurement-summary > div { min-width: 0; border-left: 2px solid var(--fp-line); padding: 0 8px; }
+.procurement-summary dt { color: var(--fp-muted); font-size: 11px; }
+.procurement-summary dd { color: var(--fp-text); font-size: 13px; font-weight: 650; overflow-wrap: anywhere; }
+.procurement-detail { margin-bottom: 10px; }
+.procurement-detail h2 { padding: 8px 11px; font-size: 14px; font-weight: 650; }
+.procurement-association { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) fit-content(25%) minmax(0, 1fr); gap: 7px; align-items: center; border-top: 1px solid var(--fp-line); padding: 8px 11px; color: var(--fp-muted); font-size: 11px; }
+.procurement-association > * { min-width: 0; overflow-wrap: anywhere; }
+.procurement-association:hover { background: var(--fp-raised); }
+.procurement-association > span:last-child { text-align: right; }
+@media(max-width:630px) {
+  .procurement-filters { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .procurement-filters label { grid-column: 1/-1; }
+  .procurement-labels { display: none; }
+  .procurement-row { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px 9px; }
+  .procurement-row > :first-child { grid-column: span 2; }
+  .procurement-summary { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px 0; }
+}
+
+.procurement-mobile-label { display: none; }
+.procurement-filters { gap: 9px; margin-bottom: 15px; }
+.procurement-labels, .procurement-row { padding: 12px 14px; font-size: 13px; }
+.procurement-row small { font-size: 12px; }
+.procurement-association { min-height: 48px; font-size: 13px; }
+.procurement-order > span:last-child { min-width: 0; }
+.procurement-summary dt { font-size: 12px; }
+.procurement-summary dd { font-size: 15px; }
+@media (max-width: 680px) {
+  .procurement-labels { display: none; }
+  .procurement-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .procurement-row > :first-child, .procurement-utilization { grid-column: 1 / -1; }
+  .procurement-mobile-label { display: block; margin-bottom: 3px; color: var(--fp-faint); font-size: 11px; }
+  .procurement-association { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 10px; }
+  .procurement-association > span { justify-self: start; }
+  .procurement-association > span:last-child { justify-self: end; }
+}

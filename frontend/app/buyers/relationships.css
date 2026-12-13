@@ -1,0 +1,51 @@
+.relationships { display: grid; grid-template-columns: minmax(215px,.8fr) minmax(0,1.67fr); gap: 12px; }
+.relationships-directory,.relationship-profile { min-width: 0; border: 1px solid var(--fp-line); border-radius: 9px; overflow: hidden; background: var(--fp-surface); }
+.relationship-search { position: relative; display: block; padding: 8px; }
+.relationship-search svg { position: absolute; color: var(--fp-faint); top: 20px; left: 17px; }
+.relationship-search input { padding-left: 30px; }
+.relationships-inactive { display: flex; align-items: center; gap: 5px; padding: 2px 8px 8px; color: var(--fp-muted); font-size: 11px; }
+.relationship-row { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 7px; padding: 8px 7px; width: 100%; border-top: 1px solid var(--fp-line); color: var(--fp-text); text-align: left; font-size: 12px; }
+.relationship-row:hover,.relationship-row[aria-pressed="true"] { background: var(--fp-raised); }
+.relationship-row[aria-pressed="true"] { box-shadow: inset 2px 0 var(--fp-blue); }
+.relationship-avatar { display: grid; place-items: center; width: 33px; height: 33px; border: 1px solid var(--fp-line); border-radius: 7px; color: var(--fp-blue); background: var(--fp-raised); font-size: 10px; font-weight: 650; }
+.relationship-row strong,.relationship-row small { display: block; overflow-wrap: anywhere; }
+.relationship-row small,.relationship-hero p,.relationship-facts span,.relationship-empty { color: var(--fp-muted); font-size: 11px; }
+.relationship-hero { display: flex; align-items: center; gap: 10px; padding: 14px; background: linear-gradient(125deg,var(--fp-raised),var(--fp-surface) 70%); }
+.relationship-hero > div { min-width: 0; }
+.relationship-hero .relationship-avatar { width: 44px; height: 44px; flex: none; }
+.relationship-hero h2 { font-size: 21px; font-weight: 650; line-height: 1.2; letter-spacing: -.03em; overflow-wrap: anywhere; }
+.relationship-facts { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; padding: 10px 13px; border-block: 1px solid var(--fp-line); }
+.relationship-facts > div { min-width: 0; }
+.relationship-facts b,.relationship-facts span { display: block; overflow-wrap: anywhere; }
+.relationship-facts b { color: var(--fp-text); font-size: 13px; }
+.relationship-requirements { padding: 11px 13px; }
+.relationship-requirements h3,.buyer-extra-rules h3 { color: var(--fp-text); font-size: 13px; font-weight: 650; margin-bottom: 5px; }
+.relationship-requirements > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px; padding: 6px 0; border-top: 1px solid var(--fp-line); font-size: 12px; overflow-wrap: anywhere; }
+.relationship-requirements > div > span { min-width: 0; }
+.relationship-requirements small { display: flex; align-items: center; flex: none; gap: 4px; color: var(--fp-faint); font-size: 10px; }
+.relationship-requirements [data-required="true"] { color: var(--fp-green); }
+.relationship-requirements p { color: var(--fp-muted); font-size: 11px; margin-top: 7px; }
+.relationship-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; padding: 8px 13px; border-top: 1px solid var(--fp-line); }
+.relationship-empty { padding: 15px; }
+.buyer-detail { max-width: 830px; }
+.buyer-rule { display: flex; align-items: center; gap: 6px; padding: 7px 8px; color: var(--fp-muted); border: 1px solid var(--fp-line); border-radius: 6px; background: var(--fp-bg); font-size: 11px; }
+.buyer-rule input { accent-color: #3e76ea; }
+.buyer-rule:has(input:checked) { color: var(--fp-blue); background: var(--fp-raised); }
+.buyer-extra-rules { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; border-block: 1px solid var(--fp-line); padding: 8px 0; }
+.buyer-extra-rules h3 { width: 100%; }
+@media(max-width:660px) { .relationships { grid-template-columns: minmax(0,1fr); } .relationship-facts { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+
+.relationships { gap: 15px; }
+.relationship-row { min-height: 53px; padding: 9px 11px; font-size: 14px; }
+.relationship-row small, .relationship-hero p, .relationship-facts span { font-size: 12px; line-height: 1.45; }
+.relationship-hero { padding: 17px; }
+.relationship-facts, .relationship-actions { padding: 13px 17px; }
+.relationship-requirements { padding: 14px 17px; }
+.relationship-requirements h3, .buyer-extra-rules h3 { font-size: 16px; }
+.relationship-requirements > div { padding-block: 9px; font-size: 14px; }
+.relationship-requirements small { font-size: 12px; }
+.buyer-rule { min-height: 40px; font-size: 13px; }
+@media (max-width: 420px) {
+  .relationship-row { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .relationship-actions > .fp-action { flex: 1 1 auto; }
+}
