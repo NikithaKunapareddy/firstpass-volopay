@@ -41,8 +41,8 @@ async def provision_demo_user() -> tuple[uuid.UUID, uuid.UUID]:
         if settings.is_supabase_configured:
             admin_url = f"{settings.SUPABASE_URL.rstrip('/')}/auth/v1/admin/users"
             headers = {
-                "apikey": settings.SUPABASE_SERVICE_ROLE_KEY,
-                "Authorization": f"Bearer {settings.SUPABASE_SERVICE_ROLE_KEY}",
+                "apikey": settings.supabase_admin_key,
+                "Authorization": f"Bearer {settings.supabase_admin_key}",
                 "Content-Type": "application/json",
             }
             async with httpx.AsyncClient(timeout=15.0) as client:
