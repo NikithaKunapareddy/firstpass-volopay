@@ -2,7 +2,43 @@
 
 **Supplier-owned multi-buyer invoice readiness, deterministic validation, and exception-resolution platform — powered by FastAPI, Next.js 15, PostgreSQL/Supabase, and an official Streamable HTTP MCP server.**
 
-FirstPass separates **external AI reasoning** (performed in Claude or any MCP client) from **deterministic business rules, arithmetic checks, private storage, and audit persistence** (executed inside FirstPass with Python `Decimal` precision and zero internal AI/LLM dependencies).
+FirstPass separates **external AI reasoning** (performed in Claude or any MCP client) from **deterministic business rules, arithmetic checks, private storage, and audit persistence** (executed inside FirstPass with Python `Decimal` precision and **zero internal AI/LLM dependencies or AI API keys**).
+
+---
+
+## Live Deployment & Reviewer Quick Access
+
+| Resource | URL / Details |
+| :--- | :--- |
+| **Live Web App (Frontend — Vercel)** | **[https://firstpass-volopay-gmp5.vercel.app](https://firstpass-volopay-gmp5.vercel.app)** |
+| **Live MCP Server (Streamable HTTP — Render)** | **`https://firstpass-volopay.onrender.com/mcp`** |
+| **Backend Health & Zero-AI Check** | **[https://firstpass-volopay.onrender.com/api/v1/health](https://firstpass-volopay.onrender.com/api/v1/health)** (`"ai_inside_app": false`) |
+| **Interactive API Docs (Swagger)** | **[https://firstpass-volopay.onrender.com/docs](https://firstpass-volopay.onrender.com/docs)** |
+| **Database & Private File Storage** | **Supabase PostgreSQL** (20 tables + RLS) & **Supabase Storage** (`firstpass-documents` private bucket) |
+
+### Reviewer Test Accounts
+| Workspace | Email | Password | Role |
+| :--- | :--- | :--- | :--- |
+| **Aureon Industrial Systems** *(Recommended)* | `nikitha7865@gmail.com` | `NikithaPass@2026!` | `OWNER` |
+| **Northstar Components** *(Pre-seeded Demo)* | `demo@northstarcomponents.in` | `ChangeMe-Demo-2026!` | `OWNER` |
+
+### Connect Claude to FirstPass MCP (30 Seconds)
+1. **In Claude.ai (Web / Desktop):** Go to **Settings → Connectors → Add custom connector**:
+   - **Name:** `FirstPass MCP`
+   - **Server URL:** `https://firstpass-volopay.onrender.com/mcp`
+   - **Sign-in method:** `API key` (`Authorization: Bearer`)
+   - **API Key:** Generate a key anytime in **Settings → MCP Console** (`/settings/mcp`), or use the reviewer key for *Aureon Industrial Systems*: `fp_live_NB-ETPVjldm9mBUINU9NghGKBq9q4X56HCqJNjOKyiY`
+   *(The `/mcp` middleware accepts both `Authorization: Bearer <key>` and `X-FirstPass-API-Key: <key>`.)*
+2. **In Claude Code CLI:**
+   ```bash
+   claude mcp add --transport http firstpass "https://firstpass-volopay.onrender.com/mcp" --header "Authorization: Bearer <your_fp_live_key>"
+   ```
+3. **Try this prompt in Claude, then watch it appear live in the Web App:**
+   > *"Use FirstPass MCP to list my buyers and purchase orders, then create an invoice INV-AUR-206 for Kaveri Precision Engineering against PO-AUR-102 for 10 units of TRV-04 at unit price 2000.00 (INR, 18% tax, invoice date 2026-12-13, due date 2027-01-27, GSTIN 29AABCN1234F1Z5), and run validation on it."*
+   - Claude calls `list_buyers`, `list_purchase_orders`, `create_invoice_case`, and `run_invoice_validation`.
+   - Open **[Invoices](https://firstpass-volopay-gmp5.vercel.app/invoices)** in the web app, inspect the blocked findings, edit the unit price to `1800.00`, upload the supporting PDFs, and re-validate to **`READY_FOR_SUBMISSION` (11/11 checks passed)**.
+
+> **Note on Render Free Tier:** If the backend has been idle for 15+ minutes, the first request to `onrender.com` may take ~30–45 seconds to cold-start.
 
 ---
 
