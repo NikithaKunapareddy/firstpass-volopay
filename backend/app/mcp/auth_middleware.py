@@ -49,6 +49,10 @@ class McpAuthMiddleware:
         headers = {k.decode("latin-1").lower(): v.decode("latin-1") for k, v in scope.get("headers", [])}
         raw_key = headers.get("x-firstpass-api-key", "").strip()
         if not raw_key:
+            auth_header = headers.get("authorization", "").strip()
+            if auth_header.lower().startswith("bearer "):
+                raw_key = auth_header[7:].strip()
+        if not raw_key:
             await _send_json_error(
                 send,
                 401,
